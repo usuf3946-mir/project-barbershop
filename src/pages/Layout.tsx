@@ -1,14 +1,11 @@
 
-import { Link, Outlet } from 'react-router'
+import { Outlet } from 'react-router'
 
-function Layout() {
+const Layout = () => {
     return (
-        <>
-            <Link to="/">Crud</Link>
-            <Link to="/home">info</Link>
-
+        <div>
             <Outlet />
-        </>
+        </div>
     )
 }
 

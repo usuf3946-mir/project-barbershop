@@ -1,50 +1,29 @@
 
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-
-import Table2 from '../components/table2'
-import type { Todo } from '../components/types'
+import { useNavigate } from 'react-router'
+import { removeToken } from '../token'
 
 const Home = () => {
-    const api = 'https://to-dos-api.softclub.tj/api/to-dos'
+    const navigate = useNavigate()
 
-    const [data, setData] = useState<Todo[]>([])
-
-    async function getTodos() {
-        try {
-            const res = await axios.get(api)
-            setData(res.data.data)
-        } catch (error: any) {
-            console.log(error)
-        }
+    const logout = () => {
+        removeToken()
+        navigate('/login')
     }
-
-    async function deleteTodo(id: number) {
-        try {
-            await axios.delete(api, {
-                params: {
-                    id: id
-                }
-            })
-
-            await getTodos()
-        } catch (error: any) {
-            console.log(error)
-        }
-    }
-
-    useEffect(() => {
-        getTodos()
-    }, [])
 
     return (
-        <div>
-            <h1>Get Delete Page</h1>
+        <div className="flex flex-col items-center justify-center min-h-screen gap-5">
+            <h1 className="text-3xl font-bold">
+                Welcome!
+            </h1>
 
-            <Table2
-                data={data}
-                deleteTodo={deleteTodo}
-            />
+            <p>You are logged in</p>
+
+            <button
+                onClick={logout}
+                className="bg-red-500 text-white px-6 py-2 rounded-lg"
+            >
+                Logout
+            </button>
         </div>
     )
 }
