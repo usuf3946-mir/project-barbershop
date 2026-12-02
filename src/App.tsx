@@ -1,16 +1,18 @@
 
-import { createBrowserRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
+import { createBrowserRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
 
-import Home from './pages/Home'
-import Layout from './pages/Layout'
-import Login from './login'
-import Auth from './Auth'
+import Home from "./pages/Home"
+import Todo from "./pages/Todo"
+import Layout from "./pages/Layout"
+import Login from "./login"
+import Auth from "./Auth"
+import Users from "./pages/Users"
 
 const App = () => {
     const router = createBrowserRouter([
         {
-            path: '/',
+            path: "/",
             element: (
                 <Auth>
                     <Layout />
@@ -20,15 +22,23 @@ const App = () => {
                 {
                     index: true,
                     element: <Home />
+                },
+                {
+                    path: "Users",
+                    element: <Users />
+                },
+                {
+                    path: "Todo",
+                    element:<Todo/>
                 }
             ]
         },
         {
-            path: '/login',
+            path: "/login",
             element: <Login />
         },
         {
-            path: '*',
+            path: "*",
             element: <h1>NOT FOUND</h1>
         }
     ])
