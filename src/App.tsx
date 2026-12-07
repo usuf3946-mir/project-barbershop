@@ -1,49 +1,44 @@
 
-import { createBrowserRouter } from "react-router"
-import { RouterProvider } from "react-router/dom"
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
-import Home from "./pages/Home"
-import Todo from "./pages/Todo"
-import Layout from "./pages/Layout"
-import Login from "./login"
-import Auth from "./Auth"
-import Users from "./pages/Users"
+import Layout from "./pages/Layout";
+import Home from "./pages/Home";
+import Users from "./pages/Users";
+import Todo from "./pages/Todo";
+import ApiUsers from "./components/ApiUsers";
+import Login from "./login";
 
-const App = () => {
-    const router = createBrowserRouter([
-        {
-            path: "/",
-            element: (
-                <Auth>
-                    <Layout />
-                </Auth>
-            ),
-            children: [
-                {
-                    index: true,
-                    element: <Home />
-                },
-                {
-                    path: "Users",
-                    element: <Users />
-                },
-                {
-                    path: "Todo",
-                    element:<Todo/>
-                }
-            ]
-        },
-        {
-            path: "/login",
-            element: <Login />
-        },
-        {
-            path: "*",
-            element: <h1>NOT FOUND</h1>
-        }
-    ])
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "users",
+        element: <Users />,
+      },
+      {
+        path: "todo",
+        element: <Todo />,
+      },
+      {
+        path: "mockapi",
+        element: <ApiUsers />,
+      },
+    ],
+  },
+  {
+    path: "/login",
+    element: <Login />,
+  },
+]);
 
-    return <RouterProvider router={router} />
+function App() {
+  return <RouterProvider router={router} />;
 }
 
-export default App
+export default App;

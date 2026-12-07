@@ -1,6 +1,5 @@
-
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 
 import {
   Table,
@@ -9,23 +8,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from '@/components/ui/table'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-let userApi = 'https://test-swagger-2ph6.onrender.com/users'
+import { useUserStore } from '@/store/userStore'
 
-type User = {
-  id: number,
-  name: string,
-  email: string,
-  city: string
-}
+const Users = () => {
 
-export const Users = () => {
-
-  const [data, setData] = useState<User[]>([])
+  const data = useUserStore((state) => state.data)
+  const addUser = useUserStore((state) => state.addUser)
+  const editUser = useUserStore((state) => state.editUser)
+  const deleteUser = useUserStore((state) => state.deleteUser)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -33,79 +28,56 @@ export const Users = () => {
 
   const [editId, setEditId] = useState<number | null>(null)
 
-  const token = localStorage.getItem('access_token')
-
-  const config = {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  }
-
-  
-  async function getUser() {
-    try {
-      const { data } = await axios.get(userApi, config)
-      setData(data)
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  async function saveUser(e: React.FormEvent) {
+  // CREATE / UPDATE
+  function saveUser(e: FormEvent) {
     e.preventDefault()
+
     const user = {
       name,
       email,
       city
     }
 
-    try {
-      if (editId !== null) {
-    
-        await axios.put(`${userApi}/${editId}`, user, config)
-      } else {
-        
-        await axios.post(userApi, user, config)
-      }
-
-      setName('')
-      setEmail('')
-      setCity('')
-      setEditId(null)
-
-      getUser()
-
-    } catch (error) {
-      console.log(error)
+    if (editId !== null) {
+      editUser(editId, user)
+    } else {
+      addUser(user)
     }
+
+    setName('')
+    setEmail('')
+    setCity('')
+    setEditId(null)
   }
 
-
-  async function delUser(id: number) {
-    try {
-      await axios.delete(`${userApi}/${id}`, config)
-      getUser()
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
- 
-  function editUser(user: User) {
+  // EDIT
+  function handleEdit(user: typeof data[number]) {
     setName(user.name)
     setEmail(user.email)
     setCity(user.city)
     setEditId(user.id)
   }
 
-  useEffect(() => {
-    getUser()
-  }, [])
+  // DELETE
+  function handleDelete(id: number) {
+    deleteUser(id)
+  }
+
+  // CANCEL
+  function cancelEdit() {
+    setName('')
+    setEmail('')
+    setCity('')
+    setEditId(null)
+  }
 
   return (
-    <div className="">
+    <div className="p-5">
 
-      <form onSubmit={saveUser} className="flex gap-3 flex-wrap">
+      <form
+        onSubmit={saveUser}
+        className="flex gap-3 flex-wrap mb-5"
+      >
 
         <Input
           placeholder="Name"
@@ -133,12 +105,7 @@ export const Users = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => {
-              setEditId(null)
-              setName('')
-              setEmail('')
-              setCity('')
-            }}
+            onClick={cancelEdit}
           >
             CANCEL
           </Button>
@@ -160,26 +127,26 @@ export const Users = () => {
 
         <TableBody>
 
-          {data.map((e) => (
-            <TableRow key={e.id}>
+          {data.map((user) => (
+            <TableRow key={user.id}>
 
-              <TableCell>{e.name}</TableCell>
-              <TableCell>{e.email}</TableCell>
-              <TableCell>{e.city}</TableCell>
-              <TableCell>{e.role}</TableCell>
+              <TableCell>{user.name}</TableCell>
+              <TableCell>{user.email}</TableCell>
+              <TableCell>{user.city}</TableCell>
+              <TableCell>{user.role ?? '-'}</TableCell>
 
               <TableCell className="flex gap-2">
 
                 <Button
-                  onClick={() => editUser(e)}
                   variant="outline"
+                  onClick={() => handleEdit(user)}
                 >
                   EDIT
                 </Button>
 
                 <Button
-                  onClick={() => delUser(e.id)}
                   variant="destructive"
+                  onClick={() => handleDelete(user.id)}
                 >
                   DELETE
                 </Button>
