@@ -1,31 +1,22 @@
+import { NavLink, Outlet } from 'react-router-dom'
 
-import { NavLink, Outlet } from "react-router-dom";
-import UserDialog from "../components/UserDialog";
+export default function Layout() {
+    return (
+        <div className="app">
+            <header className="header">
+                <div className="logo">
+                    User<span>Hub</span>
+                </div>
 
-const Layout = () => {
-  return (
-    <div className="application">
-      <header className="main-header">
-        <div className="brand">
-          UserPanel
+                <nav className="navigation">
+                    <NavLink to="/">Home</NavLink>
+                    <NavLink to="/about">About</NavLink>
+                </nav>
+            </header>
+
+            <main className="main">
+                <Outlet />
+            </main>
         </div>
-
-        <nav className="main-navigation">
-          <NavLink to="/">Home</NavLink>
-          <NavLink to="/users">Users</NavLink>
-          <NavLink to="/todo">Todo</NavLink>
-          <NavLink to="/mockapi">MockAPI</NavLink>
-          <NavLink to="/login">Login</NavLink>
-        </nav>
-      </header>
-
-      <main className="main-content">
-        <Outlet />
-      </main>
-
-      <UserDialog />
-    </div>
-  );
-};
-
-export default Layout;
+    )
+}
