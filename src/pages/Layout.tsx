@@ -1,3 +1,4 @@
+
 import { NavLink, Outlet } from 'react-router-dom'
 
 export default function Layout() {
@@ -11,6 +12,7 @@ export default function Layout() {
                 <nav className="navigation">
                     <NavLink to="/">Home</NavLink>
                     <NavLink to="/about">About</NavLink>
+                    <NavLink to="/swagger-users">Swagger CRUD</NavLink>
                 </nav>
             </header>
 

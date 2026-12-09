@@ -1,7 +1,10 @@
+
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import Layout from './components/Layout'
-import Home from './components/Home'
-import About from './components/About'
+
+import Layout from './pages/Layout'
+import Home from './pages/Home'
+import About from './pages/About'
+import SwaggerUsers from './pages/SwaggerUsers'
 
 const router = createBrowserRouter([
     {
@@ -13,8 +16,12 @@ const router = createBrowserRouter([
                 element: <Home />
             },
             {
-                path: '/about',
+                path: 'about',
                 element: <About />
+            },
+            {
+                path: 'swagger-users',
+                element: <SwaggerUsers />
             }
         ]
     }

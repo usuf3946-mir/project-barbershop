@@ -1,9 +1,12 @@
+
 import { configureStore } from '@reduxjs/toolkit'
 import dataReducer from './Redux'
+import usersReducer from './userSlice'
 
 export const store = configureStore({
     reducer: {
-        dataList: dataReducer
+        dataList: dataReducer,
+        users: usersReducer
     }
 })
 

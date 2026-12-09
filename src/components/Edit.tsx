@@ -14,7 +14,7 @@ export default function Edit({ user, setOpen }: Props) {
 
     const updateUser = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-
+        
         if (!user) return
 
         const form = e.currentTarget
@@ -39,7 +39,7 @@ export default function Edit({ user, setOpen }: Props) {
         <Drawer
             anchor="right"
             open={Boolean(user)}
-            onClose={() => setOpen(null)}
+            onClose={() => setOpen(null)}       
         >
             {user && (
                 <div className="drawer-content">
