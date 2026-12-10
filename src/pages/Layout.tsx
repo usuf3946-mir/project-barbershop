@@ -13,6 +13,7 @@ export default function Layout() {
                     <NavLink to="/">Home</NavLink>
                     <NavLink to="/about">About</NavLink>
                     <NavLink to="/swagger-users">Swagger CRUD</NavLink>
+                    <NavLink to="/todo">Todo CRUD</NavLink>
                 </nav>
             </header>
 
