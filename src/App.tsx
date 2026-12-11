@@ -1,11 +1,13 @@
 
+import { Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import Layout from './pages/Layout'
 import Home from './pages/Home'
 import About from './pages/About'
 import SwaggerUsers from './pages/SwaggerUsers'
-import Todo, { TodoInfo } from './pages/Todo'
+import Todo from './pages/Todo'
+import TodoInfo from './pages/TodoInfo'
 
 const router = createBrowserRouter([
     {
@@ -37,7 +39,11 @@ const router = createBrowserRouter([
 ])
 
 function App() {
-    return <RouterProvider router={router} />
+    return (
+        <Suspense fallback={<h1 className="p-10 text-center">Loading...</h1>}>
+            <RouterProvider router={router} />
+        </Suspense>
+    )
 }
 
 export default App

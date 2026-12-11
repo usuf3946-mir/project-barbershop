@@ -1,187 +1,104 @@
 
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { useAtom } from 'jotai'
 
-interface Todo {
-    id: number
-    name: string
-    description: string
-    isCompleted: boolean
-    userId: number
-    images: {
-        id: number
-        url: string
-    }[]
-    priority?: string
-    dueDate?: string
-    owner?: {
-        id: number
-        name: string
-    }
-}
+import { useNavigate } from 'react-router-dom'
 
-interface User {
-    id: number
-    name: string
-}
+import {
+    getDataAtom,
+    getUserAtom,
+    addDataAtom,
+    editDataAtom,
+    deleteDataAtom,
+    toggleTodoStatusAtom
+} from '../atom'
 
-const api = 'https://to-dos-api.softclub.tj/api/todos'
-const api2 = 'https://to-dos-api.softclub.tj/api/users'
+const Todo = () => {
+    const [data, refreshData] = useAtom(getDataAtom)
+    const [user] = useAtom(getUserAtom)
 
-export default function Todo() {
-    const [todos, setTodos] = useState<Todo[]>([])
-    const [users, setUsers] = useState<User[]>([])
-
-    const [openAdd, setOpenAdd] = useState(false)
-    const [openEdit, setOpenEdit] = useState(false)
-
-    const [editId, setEditId] = useState(0)
-    const [name, setName] = useState('')
-    const [description, setDescription] = useState('')
-    const [userId, setUserId] = useState('')
+    const [, adddata] = useAtom(addDataAtom)
+    const [, editdata] = useAtom(editDataAtom)
+    const [, deletedata] = useAtom(deleteDataAtom)
+    const [, toggleStatus] = useAtom(toggleTodoStatusAtom)
 
     const navigate = useNavigate()
 
-    async function getData() {
-        try {
-            const res = await axios.get(api)
-            setTodos(res.data.data)
-        } catch (error) {
-            console.log(error)
-        }
-    }
+    const [openAddModal, setOpenAddModal] = useState(false)
+    const [openEditModal, setOpenEditModal] = useState(false)
 
-    async function getUsers() {
-        try {
-            const res = await axios.get(api2)
-            setUsers(res.data.data)
-        } catch (error) {
-            console.log(error)
-        }
-    }
+    const [idx, setIdx] = useState(0)
 
-    useEffect(() => {
-        getData()
-        getUsers()
-    }, [])
+    const [nameinp, setnameinp] = useState('')
+    const [descriptioninp, setdescriptioninp] = useState('')
+    const [selectedUserId, setSelectedUserId] = useState('')
 
-    async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
+    const handleAdd = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
         const form = e.currentTarget
-        const formData = new FormData()
+        const formdata = new FormData()
 
-        formData.append('Name', name)
-        formData.append('Description', description)
-        formData.append('UserId', userId)
+        formdata.append('Name', form.name.value)
+        formdata.append('Description', form.description.value)
+        formdata.append('UserId', form.userid.value)
+        formdata.append('Images', form.image.files[0])
 
-        const image = form.querySelector<HTMLInputElement>('input[type="file"]')
+        await adddata(formdata)
+        refreshData()
 
-        if (image?.files?.[0]) {
-            formData.append('Images', image.files[0])
-        }
-
-        try {
-            await axios.post(api, formData)
-            getData()
-            setOpenAdd(false)
-            setName('')
-            setDescription('')
-            setUserId('')
-        } catch (error) {
-            console.log(error)
-        }
+        setOpenAddModal(false)
+        form.reset()
     }
 
-    function handleEdit(todo: Todo) {
-        setName(todo.name)
-        setDescription(todo.description)
-        setUserId(String(todo.userId))
-        setEditId(todo.id)
-        setOpenEdit(true)
+    const handleEdit = (todo: any) => {
+        setnameinp(todo.name)
+        setdescriptioninp(todo.description)
+        setSelectedUserId(String(todo.userId))
+        setIdx(todo.id)
+        setOpenEditModal(true)
     }
 
-    async function handleSave(e: React.FormEvent<HTMLFormElement>) {
+    const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+
+        const form = e.currentTarget
 
         const newTodo = {
-            id: editId,
-            name,
-            description,
-            userId: Number(userId)
+            id: idx,
+            name: form.name.value,
+            description: form.description.value,
+            userId: Number(selectedUserId)
         }
 
-        try {
-            await axios.put(api + '/' + editId, newTodo)
-            getData()
-            setOpenEdit(false)
-        } catch (error) {
-            console.log(error)
-        }
+        await editdata(newTodo)
+        refreshData()
+
+        setOpenEditModal(false)
     }
 
-    async function handleDelete(id: number) {
-        try {
-            await axios.delete(api + '/' + id)
-            getData()
-        } catch (error) {
-            console.log(error)
-        }
+    const handleStatus = async (id: number) => {
+        await toggleStatus(id)
+        refreshData()
     }
 
-    async function handleStatus(id: number) {
-        try {
-            await axios.patch(api + '/' + id + '/status')
-            getData()
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
-    async function handleAddImage(e: React.FormEvent<HTMLFormElement>, id: number) {
-        e.preventDefault()
-
-        const form = e.currentTarget
-        const formData = new FormData()
-        const image = form.querySelector<HTMLInputElement>('input[type="file"]')
-
-        if (image?.files?.[0]) {
-            formData.append('Images', image.files[0])
-        } else {
-            return
-        }
-
-        try {
-            await axios.post(api + '/' + id + '/images', formData)
-            getData()
-            form.reset()
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
-    async function handleDeleteImage(id: number) {
-        try {
-            await axios.delete(api + '/images/' + id)
-            getData()
-        } catch (error) {
-            console.log(error)
-        }
+    const handleDelete = async (id: number) => {
+        await deletedata(id)
+        refreshData()
     }
 
     return (
         <div className="min-h-screen bg-gray-100 p-4 md:p-8">
             <div className="mx-auto max-w-6xl">
 
-                <div className="mb-6 flex items-center justify-between">
+                <div className="mb-6 flex justify-between">
                     <h1 className="text-3xl font-bold">
-                        Todo Management
+                        Todo CRUD
                     </h1>
 
                     <button
-                        onClick={() => setOpenAdd(true)}
-                        className="rounded-lg bg-blue-600 px-5 py-3 text-white"
+                        onClick={() => setOpenAddModal(true)}
+                        className="rounded-lg bg-green-600 px-5 py-3 text-white"
                     >
                         + Add Todo
                     </button>
@@ -191,7 +108,6 @@ export default function Todo() {
                     <table className="w-full border-collapse bg-white text-left">
                         <thead className="bg-gray-100">
                             <tr>
-                                <th className="p-4">Image</th>
                                 <th className="p-4">Name</th>
                                 <th className="p-4">Description</th>
                                 <th className="p-4">Status</th>
@@ -200,94 +116,55 @@ export default function Todo() {
                         </thead>
 
                         <tbody>
-                            {todos.map((todo) => (
-                                <tr key={todo.id} className="border-t">
-
-                                    <td className="p-4">
-                                        <div className="flex flex-wrap gap-2">
-                                            {todo.images?.map((img) => (
-                                                <div key={img.id}>
-                                                    <img
-                                                        src={img.url}
-                                                        className="h-14 w-14 rounded-lg object-cover"
-                                                    />
-
-                                                    <button
-                                                        onClick={() => handleDeleteImage(img.id)}
-                                                        className="mt-1 rounded bg-red-600 px-2 py-1 text-xs text-white"
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        <form
-                                            onSubmit={(e) => handleAddImage(e, todo.id)}
-                                            className="mt-2"
-                                        >
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                required
-                                                className="w-36 text-xs"
-                                            />
-
-                                            <button
-                                                type="submit"
-                                                className="mt-2 rounded bg-blue-600 px-3 py-2 text-white"
-                                            >
-                                                Add Image
-                                            </button>
-                                        </form>
-                                    </td>
+                            {data?.data?.map((el: any) => (
+                                <tr key={el.id} className="border-t">
 
                                     <td className="p-4 font-semibold">
-                                        {todo.name}
+                                        {el.name}
                                     </td>
 
                                     <td className="p-4 text-sm">
-                                        {todo.description}
+                                        {el.description}
                                     </td>
 
                                     <td className="p-4">
                                         <div className="flex items-center gap-2">
                                             <input
                                                 type="checkbox"
-                                                checked={todo.isCompleted}
-                                                onChange={() => handleStatus(todo.id)}
+                                                checked={el.isCompleted}
+                                                onChange={() => handleStatus(el.id)}
                                                 className="h-5 w-5 cursor-pointer"
                                             />
 
                                             <span className={
-                                                todo.isCompleted
+                                                el.isCompleted
                                                     ? 'font-semibold text-green-600'
                                                     : 'font-semibold text-red-600'
                                             }>
-                                                {todo.isCompleted ? 'Completed' : 'Not Completed'}
+                                                {el.isCompleted ? 'Completed' : 'Not Completed'}
                                             </span>
                                         </div>
                                     </td>
 
                                     <td className="p-4">
-                                        <div className="flex flex-wrap gap-2">
+                                        <div className="flex gap-2">
 
                                             <button
-                                                onClick={() => handleEdit(todo)}
+                                                onClick={() => handleEdit(el)}
                                                 className="rounded-lg bg-green-600 px-3 py-2 text-white"
                                             >
                                                 Edit
                                             </button>
 
                                             <button
-                                                onClick={() => navigate('/todo/' + todo.id)}
+                                                onClick={() => navigate(`/todo/${el.id}`)}
                                                 className="rounded-lg bg-blue-600 px-3 py-2 text-white"
                                             >
                                                 Info
                                             </button>
 
                                             <button
-                                                onClick={() => handleDelete(todo.id)}
+                                                onClick={() => handleDelete(el.id)}
                                                 className="rounded-lg bg-red-600 px-3 py-2 text-white"
                                             >
                                                 Delete
@@ -295,19 +172,14 @@ export default function Todo() {
 
                                         </div>
                                     </td>
+
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
 
-                {todos.length === 0 && (
-                    <p className="mt-6 text-center text-gray-500">
-                        No todos found
-                    </p>
-                )}
-
-                {openAdd && (
+                {openAddModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-black/50 p-4">
                         <form
                             onSubmit={handleAdd}
@@ -318,53 +190,52 @@ export default function Todo() {
                             </h2>
 
                             <input
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                name="name"
                                 placeholder="Name"
                                 required
                                 className="rounded-lg border p-3"
                             />
 
                             <input
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
+                                name="description"
                                 placeholder="Description"
                                 required
                                 className="rounded-lg border p-3"
                             />
 
                             <select
-                                value={userId}
-                                onChange={(e) => setUserId(e.target.value)}
+                                name="userid"
                                 required
                                 className="rounded-lg border p-3"
                             >
                                 <option value="">Select User</option>
 
-                                {users.map((user) => (
-                                    <option key={user.id} value={user.id}>
-                                        {user.name}
+                                {user?.data?.map((el: any) => (
+                                    <option key={el.id} value={el.id}>
+                                        {el.name}
                                     </option>
                                 ))}
                             </select>
 
                             <input
+                                name="image"
                                 type="file"
                                 accept="image/*"
+                                required
                                 className="rounded-lg border p-3"
                             />
 
                             <div className="flex gap-3">
                                 <button
                                     type="submit"
-                                    className="flex-1 rounded-lg bg-blue-600 py-3 text-white"
+                                    className="flex-1 rounded-lg bg-green-600 py-3 text-white"
                                 >
                                     Add
                                 </button>
 
                                 <button
                                     type="button"
-                                    onClick={() => setOpenAdd(false)}
+                                    onClick={() => setOpenAddModal(false)}
                                     className="flex-1 rounded-lg bg-gray-200 py-3"
                                 >
                                     Cancel
@@ -374,7 +245,7 @@ export default function Todo() {
                     </div>
                 )}
 
-                {openEdit && (
+                {openEditModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-black/50 p-4">
                         <form
                             onSubmit={handleSave}
@@ -385,29 +256,32 @@ export default function Todo() {
                             </h2>
 
                             <input
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                name="name"
+                                defaultValue={nameinp}
                                 placeholder="Name"
                                 required
                                 className="rounded-lg border p-3"
+                                key={idx + 'name'}
                             />
 
                             <input
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
+                                name="description"
+                                defaultValue={descriptioninp}
                                 placeholder="Description"
                                 required
                                 className="rounded-lg border p-3"
+                                key={idx + 'description'}
                             />
 
                             <select
-                                value={userId}
-                                onChange={(e) => setUserId(e.target.value)}
+                                name="userid"
+                                value={selectedUserId}
+                                onChange={(e) => setSelectedUserId(e.target.value)}
                                 className="rounded-lg border p-3"
                             >
-                                {users.map((user) => (
-                                    <option key={user.id} value={user.id}>
-                                        {user.name}
+                                {user?.data?.map((el: any) => (
+                                    <option key={el.id} value={String(el.id)}>
+                                        {el.name}
                                     </option>
                                 ))}
                             </select>
@@ -422,7 +296,7 @@ export default function Todo() {
 
                                 <button
                                     type="button"
-                                    onClick={() => setOpenEdit(false)}
+                                    onClick={() => setOpenEditModal(false)}
                                     className="flex-1 rounded-lg bg-gray-200 py-3"
                                 >
                                     Cancel
@@ -437,63 +311,4 @@ export default function Todo() {
     )
 }
 
-export function TodoInfo() {
-    const { id } = useParams()
-    const [data, setData] = useState<Todo | null>(null)
-
-    async function getInfo() {
-        try {
-            const res = await axios.get(api + '/' + id)
-            setData(res.data.data ?? res.data)
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
-    useEffect(() => {
-        getInfo()
-    }, [id])
-
-    if (!data) {
-        return <h1 className="p-10">Loading...</h1>
-    }
-
-    return (
-        <div className="p-10">
-            <h1 className="mb-5 text-3xl font-bold">
-                Todo Information
-            </h1>
-
-            <div className="rounded-xl border bg-white p-5">
-                <h2><b>ID:</b> {data.id}</h2>
-                <h2><b>Name:</b> {data.name}</h2>
-                <h2><b>Description:</b> {data.description}</h2>
-                <h2><b>Status:</b> {data.isCompleted ? 'Completed' : 'Not completed'}</h2>
-                <h2><b>Priority:</b> {data.priority}</h2>
-                <h2><b>Due Date:</b> {data.dueDate || 'No date'}</h2>
-
-                <h2 className="mt-5 text-xl font-bold">
-                    Owner Information
-                </h2>
-
-                <h2><b>User ID:</b> {data.owner?.id}</h2>
-                <h2><b>User Name:</b> {data.owner?.name}</h2>
-
-                <h2 className="mb-3 mt-5 text-xl font-bold">
-                    Images
-                </h2>
-
-                <div className="flex flex-wrap gap-3">
-                    {data.images?.map((img) => (
-                        <img
-                            key={img.id}
-                            src={img.url}
-                            alt="Todo"
-                            className="h-32 w-32 rounded-lg object-cover"
-                        />
-                    ))}
-                </div>
-            </div>
-        </div>
-    )
-}
+export default Todo
